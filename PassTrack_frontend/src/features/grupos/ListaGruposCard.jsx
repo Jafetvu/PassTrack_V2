@@ -22,7 +22,7 @@ export default function ListaGruposCard({ grupos, loading, onGestionarAlumnos })
       {grupos.map((grupo) => (
         <article
           key={grupo.id}
-          className="bg-white border border-slate-200 rounded-lg shadow-sm p-5 flex flex-col justify-between gap-4"
+          className="bg-white border border-slate-200 rounded-xl shadow-sm hover:border-sky-200 hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4"
         >
           <div className="space-y-2 min-w-0">
             <div className="flex items-center justify-between gap-2">

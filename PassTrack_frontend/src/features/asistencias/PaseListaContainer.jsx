@@ -127,6 +127,18 @@ export default function PaseListaContainer() {
     }
   };
 
+  const resumenConteo = alumnos.reduce(
+    (acc, ins) => {
+      const est = estados[ins.alumnoId] || 'PRESENTE';
+      if (est === 'PRESENTE') acc.presentes += 1;
+      else if (est === 'RETARDO') acc.retardos += 1;
+      else if (est === 'FALTA') acc.faltas += 1;
+      else if (est === 'JUSTIFICADO') acc.justificados += 1;
+      return acc;
+    },
+    { presentes: 0, retardos: 0, faltas: 0, justificados: 0 },
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -214,6 +226,35 @@ export default function PaseListaContainer() {
               className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
             >
               {error}
+            </div>
+          )}
+
+          {!loadingNomina && alumnos.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Presentes</p>
+                <p className="mt-0.5 text-xl font-bold text-emerald-600 tabular-nums">
+                  {resumenConteo.presentes}
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Retardos</p>
+                <p className="mt-0.5 text-xl font-bold text-amber-600 tabular-nums">
+                  {resumenConteo.retardos}
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Faltas</p>
+                <p className="mt-0.5 text-xl font-bold text-rose-600 tabular-nums">
+                  {resumenConteo.faltas}
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Justificados</p>
+                <p className="mt-0.5 text-xl font-bold text-sky-600 tabular-nums">
+                  {resumenConteo.justificados}
+                </p>
+              </div>
             </div>
           )}
 
