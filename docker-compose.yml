@@ -1,65 +1,52 @@
-services:
-  db:
-    image: mysql:8.0
-    container_name: passtrack_db
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-passtrack_db}
-      MYSQL_USER: ${MYSQL_USER:-passtrack_user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-PassTrackSecret2026!}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-RootSuperSecure2026!}
-    volumes:
-      - passtrack_db_data:/var/lib/mysql
-      - ./PassTrack_backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-RootSuperSecure2026!}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    networks:
-      - passtrack_net
+name: passtrack
 
-  backend:
+services:
+  passtrack-backend:
+    image: passtrack-backend:latest
+    container_name: passtrack-backend
     build:
       context: ./PassTrack_backend
       dockerfile: Dockerfile
-    container_name: passtrack_backend
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
+    ports:
+      - "${ENV_HOST_BACKEND_PORT:-8081}:${ENV_BACKEND_PORT:-8080}"
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
-      DB_HOST: ${DB_HOST:-db}
-      DB_PORT: ${DB_PORT:-3306}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-passtrack_db}
-      MYSQL_USER: ${MYSQL_USER:-passtrack_user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-PassTrackSecret2026!}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
-      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-28800000}
+      SPRING_PROFILES_ACTIVE: ${ENV_SPRING_PROFILES_ACTIVE:-prod}
+      BACKEND_PORT: ${ENV_BACKEND_PORT:-8080}
+      DB_HOST: ${ENV_DB_HOST:-mysql-db}
+      DB_PORT: ${ENV_DB_PORT:-3306}
+      MYSQL_DATABASE: ${ENV_DB_NAME:-passtrack_db}
+      MYSQL_USER: ${ENV_DB_USERNAME:-passtrack_user}
+      MYSQL_PASSWORD: ${ENV_DB_PASSWORD:-PassTrackSecret2026!}
+      JWT_SECRET: ${ENV_JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      JWT_EXPIRATION_MS: ${ENV_JWT_EXPIRATION_MS:-28800000}
+      CORS_ALLOWED_ORIGINS: ${ENV_CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost,http://127.0.0.1:5173,https://vante.duckdns.org,https://jid-equipo-devops.duckdns.org}
+      SEED_ENABLED: ${ENV_SEED_ENABLED:-true}
     volumes:
       - passtrack_uploads:/app/uploads
     networks:
-      - passtrack_net
+      - vante-net
+    restart: unless-stopped
 
-  frontend:
+  passtrack-frontend:
+    image: passtrack-frontend:latest
+    container_name: passtrack-frontend
     build:
       context: ./PassTrack_frontend
       dockerfile: Dockerfile
-    container_name: passtrack_frontend
-    restart: unless-stopped
-    depends_on:
-      - backend
+      args:
+        VITE_BASE_PATH: ${ENV_FRONTEND_BASE_PATH:-/passtrack/}
+        VITE_API_BASE_URL: ${ENV_FRONTEND_API_BASE_URL:-/passtrack-api}
     ports:
-      - "${FRONTEND_PORT:-80}:80"
+      - "${ENV_HOST_FRONTEND_PORT:-8082}:80"
+    depends_on:
+      - passtrack-backend
     networks:
-      - passtrack_net
+      - vante-net
+    restart: unless-stopped
 
 volumes:
-  passtrack_db_data:
   passtrack_uploads:
 
 networks:
-  passtrack_net:
-    driver: bridge
+  vante-net:
+    external: true

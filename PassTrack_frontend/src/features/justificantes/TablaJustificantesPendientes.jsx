@@ -52,17 +52,19 @@ export default function TablaJustificantesPendientes({
                   <span className="font-semibold text-slate-800">{j.grupoClave}</span> ·{' '}
                   {j.grupoNombre}
                 </td>
-                <td className="px-4 py-3 text-slate-600">{j.fechaAsistencia}</td>
-                <td className="px-4 py-3 text-slate-600 max-w-xs truncate" title={j.motivo}>
-                  {j.motivo}
+                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{j.fechaAsistencia}</td>
+                <td className="px-4 py-3 text-slate-600">
+                  <div className="max-w-xs truncate" title={j.motivo}>
+                    {j.motivo}
+                  </div>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-right whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => onRevisar(j)}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap hover:bg-sky-700 transition-colors"
                   >
-                    <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     Revisar
                   </button>
                 </td>

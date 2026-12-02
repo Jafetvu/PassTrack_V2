@@ -3,6 +3,7 @@ package com.passtrack.api.service;
 import com.passtrack.api.dto.usuario.UsuarioCreateRecord;
 import com.passtrack.api.dto.usuario.UsuarioResponseRecord;
 import com.passtrack.api.dto.usuario.UsuarioUpdateRecord;
+import com.passtrack.api.exception.BadRequestException;
 import com.passtrack.api.exception.DuplicateResourceException;
 import com.passtrack.api.exception.ResourceNotFoundException;
 import com.passtrack.api.model.Rol;
@@ -74,7 +75,11 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void desactivarUsuario(Long id) {
+    public void desactivarUsuario(Long id, Long solicitanteId) {
+        if (solicitanteId != null && solicitanteId.equals(id)) {
+            throw new BadRequestException("No puedes dar de baja tu propia cuenta de administrador.");
+        }
+
         Usuario usuario = usuarioRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " + id));
 
