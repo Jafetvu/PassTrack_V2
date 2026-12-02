@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react';
+import { CheckCircle2, Eye } from 'lucide-react';
 
 export default function TablaJustificantesPendientes({
   justificantes,
@@ -15,14 +15,20 @@ export default function TablaJustificantesPendientes({
 
   if (!justificantes.length) {
     return (
-      <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-8 text-center text-sm text-slate-500">
-        No hay solicitudes de justificante pendientes por dictaminar.
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-10 text-center flex flex-col items-center gap-2">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+          <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+        </div>
+        <p className="text-sm font-semibold text-slate-900">Bandeja al día</p>
+        <p className="text-xs text-slate-500">
+          No hay solicitudes de justificante pendientes por dictaminar.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+    <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50">

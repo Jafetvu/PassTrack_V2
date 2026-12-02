@@ -13,12 +13,12 @@ export default function SolicitudJustificanteModal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-justificante-titulo"
     >
-      <div className="w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+      <div className="w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
           <div className="min-w-0">
             <h2 id="modal-justificante-titulo" className="text-lg font-semibold text-slate-900">
