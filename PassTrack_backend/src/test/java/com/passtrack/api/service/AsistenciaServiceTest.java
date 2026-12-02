@@ -6,6 +6,7 @@ import com.passtrack.api.dto.asistencia.RegistroAsistenciaBulkRecord;
 import com.passtrack.api.exception.BadRequestException;
 import com.passtrack.api.exception.DuplicateResourceException;
 import com.passtrack.api.model.Asistencia;
+import com.passtrack.api.model.DiaClase;
 import com.passtrack.api.model.EstadoAsistencia;
 import com.passtrack.api.model.Grupo;
 import com.passtrack.api.model.Inscripcion;
@@ -127,5 +128,22 @@ class AsistenciaServiceTest {
         assertThat(resultado).hasSize(1);
         assertThat(resultado.get(0).id()).isEqualTo(501L);
         assertThat(resultado.get(0).estado()).isEqualTo(EstadoAsistencia.PRESENTE);
+    }
+
+    @Test
+    void registrarPaseLista_DiaNoProgramadoEnHorario_LanzaBadRequest() {
+        LocalDate hoy = LocalDate.now();
+        DiaClase otroDia = DiaClase.fromDayOfWeek(hoy.plusDays(1).getDayOfWeek());
+        grupo.setDiasClase(otroDia.name());
+        when(grupoRepository.findById(100L)).thenReturn(Optional.of(grupo));
+
+        RegistroAsistenciaBulkRecord payload = new RegistroAsistenciaBulkRecord(
+            hoy,
+            List.of(new PaseListaItemRecord(20L, EstadoAsistencia.PRESENTE))
+        );
+
+        assertThatThrownBy(() -> asistenciaService.registrarPaseLista(100L, 10L, payload))
+            .isInstanceOf(BadRequestException.class)
+            .hasMessageContaining("Hoy no corresponde pase de lista");
     }
 }

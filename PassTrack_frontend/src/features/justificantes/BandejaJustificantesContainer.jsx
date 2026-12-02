@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  notificarJustificantesActualizados,
   obtenerEvidenciaBlob,
   obtenerJustificantesPendientes,
   resolverJustificante,
@@ -26,7 +27,9 @@ export default function BandejaJustificantesContainer() {
     setError('');
     try {
       const lista = await obtenerJustificantesPendientes();
-      setPendientes(Array.isArray(lista) ? lista : []);
+      const listaSegura = Array.isArray(lista) ? lista : [];
+      setPendientes(listaSegura);
+      notificarJustificantesActualizados(listaSegura.length);
     } catch (err) {
       setError(err?.response?.data?.message || 'No fue posible cargar la bandeja de justificantes.');
     } finally {
@@ -84,7 +87,11 @@ export default function BandejaJustificantesContainer() {
         estado,
         comentarioResolucion: comentario.trim(),
       });
-      setPendientes((prev) => prev.filter((item) => item.id !== seleccionado.id));
+      setPendientes((prev) => {
+        const siguiente = prev.filter((item) => item.id !== seleccionado.id);
+        notificarJustificantesActualizados(siguiente.length);
+        return siguiente;
+      });
       setMensaje(
         estado === 'APROBADO'
           ? `Justificante de ${seleccionado.alumnoNombre} aprobado. La asistencia fue marcada como JUSTIFICADO.`

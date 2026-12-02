@@ -1,6 +1,11 @@
+import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, FileCheck2, LogOut, Users } from 'lucide-react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import {
+  JUSTIFICANTES_UPDATED_EVENT,
+  obtenerJustificantesPendientes,
+} from '../features/justificantes/justificantesService';
 import PassTrackLogo from './PassTrackLogo';
 
 function getInitials(name, email) {
@@ -15,6 +20,39 @@ function getInitials(name, email) {
 export default function DirectorLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [pendientesCount, setPendientesCount] = useState(0);
+
+  const cargarConteoPendientes = useCallback(async () => {
+    try {
+      const lista = await obtenerJustificantesPendientes();
+      setPendientesCount(Array.isArray(lista) ? lista.length : 0);
+    } catch {
+      // No interrumpir navegación si falla el sondeo de notificaciones
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarConteoPendientes();
+  }, [location.pathname, cargarConteoPendientes]);
+
+  useEffect(() => {
+    const handleActualizado = (event) => {
+      const count = event?.detail?.count;
+      if (typeof count === 'number') {
+        setPendientesCount(count);
+      } else {
+        cargarConteoPendientes();
+      }
+    };
+
+    window.addEventListener(JUSTIFICANTES_UPDATED_EVENT, handleActualizado);
+    const intervalId = window.setInterval(cargarConteoPendientes, 30000);
+    return () => {
+      window.removeEventListener(JUSTIFICANTES_UPDATED_EVENT, handleActualizado);
+      window.clearInterval(intervalId);
+    };
+  }, [cargarConteoPendientes]);
 
   const handleLogout = () => {
     logout();
@@ -53,7 +91,15 @@ export default function DirectorLayout() {
             </NavLink>
             <NavLink to="/director/justificantes" className={navClass}>
               <FileCheck2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              Justificantes
+              <span>Justificantes</span>
+              {pendientesCount > 0 && (
+                <span
+                  aria-label={`${pendientesCount} justificantes pendientes`}
+                  className="ml-0.5 inline-flex min-w-[1.25rem] h-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white tabular-nums shadow-sm"
+                >
+                  {pendientesCount > 99 ? '99+' : pendientesCount}
+                </span>
+              )}
             </NavLink>
           </nav>
 
