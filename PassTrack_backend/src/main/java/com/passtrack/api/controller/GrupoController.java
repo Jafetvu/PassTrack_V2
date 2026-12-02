@@ -1,6 +1,7 @@
 package com.passtrack.api.controller;
 
 import com.passtrack.api.dto.grupo.GrupoCreateRecord;
+import com.passtrack.api.dto.grupo.GrupoHorarioUpdateRecord;
 import com.passtrack.api.dto.grupo.GrupoResponseRecord;
 import com.passtrack.api.dto.grupo.InscripcionCreateRecord;
 import com.passtrack.api.dto.grupo.InscripcionResponseRecord;
@@ -42,6 +43,14 @@ public class GrupoController {
     public ResponseEntity<List<GrupoResponseRecord>> listarMisGrupos(
             @AuthenticationPrincipal CustomUserDetails docente) {
         return ResponseEntity.ok(grupoService.listarGruposPorDocente(docente.getUserId()));
+    }
+
+    @PutMapping("/{grupoId}/horario")
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public ResponseEntity<GrupoResponseRecord> actualizarHorario(
+            @PathVariable Long grupoId,
+            @Valid @RequestBody GrupoHorarioUpdateRecord payload) {
+        return ResponseEntity.ok(grupoService.actualizarHorario(grupoId, payload));
     }
 
     @PostMapping("/{grupoId}/inscripciones")

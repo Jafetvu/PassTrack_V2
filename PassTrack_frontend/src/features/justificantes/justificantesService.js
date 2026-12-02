@@ -1,5 +1,15 @@
 import axiosClient from '../../api/axiosClient';
 
+export const JUSTIFICANTES_UPDATED_EVENT = 'passtrack:justificantes-actualizados';
+
+export function notificarJustificantesActualizados(count) {
+  window.dispatchEvent(
+    new CustomEvent(JUSTIFICANTES_UPDATED_EVENT, {
+      detail: { count: typeof count === 'number' ? count : null },
+    }),
+  );
+}
+
 export async function solicitarJustificante({ asistenciaId, motivo, archivo }) {
   const formData = new FormData();
   formData.append('asistenciaId', String(asistenciaId));

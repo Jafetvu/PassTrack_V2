@@ -2,6 +2,7 @@ package com.passtrack.api.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.passtrack.api.dto.grupo.GrupoCreateRecord;
+import com.passtrack.api.dto.grupo.GrupoHorarioUpdateRecord;
 import com.passtrack.api.dto.grupo.InscripcionCreateRecord;
 import com.passtrack.api.model.Grupo;
 import com.passtrack.api.model.Rol;
@@ -21,8 +22,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalTime;
+import java.util.List;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -172,5 +177,44 @@ class GrupoControllerTest {
         mvc.perform(get("/api/grupos/{grupoId}/inscripciones", grupo.getId())
                 .header(HttpHeaders.AUTHORIZATION, tokenOtroDocente))
             .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void actualizarHorario_ComoDirector_ValidaYGuardaHorario() throws Exception {
+        Grupo grupo = grupoRepo.save(Grupo.builder()
+            .clave("HOR-101")
+            .nombre("Horario Test")
+            .docente(docenteActivo)
+            .activo(true)
+            .build());
+
+        GrupoHorarioUpdateRecord horarioDto = new GrupoHorarioUpdateRecord(
+            List.of("LUN", "MIE", "VIE"),
+            LocalTime.of(8, 0),
+            LocalTime.of(9, 30)
+        );
+
+        mvc.perform(put("/api/grupos/{grupoId}/horario", grupo.getId())
+                .header(HttpHeaders.AUTHORIZATION, tokenDirector)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(horarioDto)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.diasClase[0]").value("LUN"))
+            .andExpect(jsonPath("$.diasClase[1]").value("MIE"))
+            .andExpect(jsonPath("$.diasClase[2]").value("VIE"))
+            .andExpect(jsonPath("$.horaInicio").value("08:00:00"))
+            .andExpect(jsonPath("$.horaFin").value("09:30:00"));
+
+        GrupoHorarioUpdateRecord horarioInvalido = new GrupoHorarioUpdateRecord(
+            List.of("LUN"),
+            LocalTime.of(10, 0),
+            LocalTime.of(9, 0)
+        );
+
+        mvc.perform(put("/api/grupos/{grupoId}/horario", grupo.getId())
+                .header(HttpHeaders.AUTHORIZATION, tokenDirector)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(horarioInvalido)))
+            .andExpect(status().isBadRequest());
     }
 }

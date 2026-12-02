@@ -1,12 +1,14 @@
 package com.passtrack.api.service;
 
 import com.passtrack.api.dto.grupo.GrupoCreateRecord;
+import com.passtrack.api.dto.grupo.GrupoHorarioUpdateRecord;
 import com.passtrack.api.dto.grupo.GrupoResponseRecord;
 import com.passtrack.api.dto.grupo.InscripcionCreateRecord;
 import com.passtrack.api.dto.grupo.InscripcionResponseRecord;
 import com.passtrack.api.exception.BadRequestException;
 import com.passtrack.api.exception.DuplicateResourceException;
 import com.passtrack.api.exception.ResourceNotFoundException;
+import com.passtrack.api.model.DiaClase;
 import com.passtrack.api.model.Grupo;
 import com.passtrack.api.model.Inscripcion;
 import com.passtrack.api.model.Rol;
@@ -19,6 +21,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -55,7 +58,35 @@ public class GrupoService {
             .activo(true)
             .build();
 
+        aplicarHorario(nuevo, payload.diasClase(), payload.horaInicio(), payload.horaFin());
+
         return GrupoResponseRecord.fromEntity(grupoRepository.save(nuevo), 0L);
+    }
+
+    @Transactional
+    public GrupoResponseRecord actualizarHorario(Long grupoId, GrupoHorarioUpdateRecord payload) {
+        Grupo grupo = grupoRepository.findById(grupoId)
+            .orElseThrow(() -> new ResourceNotFoundException("Grupo no encontrado con ID: " + grupoId));
+
+        if (!Boolean.TRUE.equals(grupo.getActivo())) {
+            throw new BadRequestException("No se puede modificar el horario de un grupo inactivo");
+        }
+
+        aplicarHorario(grupo, payload.diasClase(), payload.horaInicio(), payload.horaFin());
+        Grupo guardado = grupoRepository.save(grupo);
+        return GrupoResponseRecord.fromEntity(guardado, inscripcionRepository.countByGrupoId(guardado.getId()));
+    }
+
+    private void aplicarHorario(Grupo grupo, List<String> diasClase, LocalTime horaInicio, LocalTime horaFin) {
+        if ((horaInicio == null) != (horaFin == null)) {
+            throw new BadRequestException("Debe especificar tanto la hora de inicio como la hora de fin");
+        }
+        if (horaInicio != null && !horaInicio.isBefore(horaFin)) {
+            throw new BadRequestException("La hora de inicio debe ser anterior a la hora de fin");
+        }
+        grupo.setDiasClase(DiaClase.serializeList(diasClase));
+        grupo.setHoraInicio(horaInicio);
+        grupo.setHoraFin(horaFin);
     }
 
     @Transactional(readOnly = true)
