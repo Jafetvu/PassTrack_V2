@@ -8,6 +8,7 @@ import com.passtrack.api.exception.BadRequestException;
 import com.passtrack.api.exception.DuplicateResourceException;
 import com.passtrack.api.exception.ResourceNotFoundException;
 import com.passtrack.api.model.Asistencia;
+import com.passtrack.api.model.DiaClase;
 import com.passtrack.api.model.EstadoAsistencia;
 import com.passtrack.api.model.Grupo;
 import com.passtrack.api.model.Inscripcion;
@@ -61,6 +62,11 @@ public class AsistenciaService {
         LocalDate hoy = LocalDate.now();
         if (!payload.fecha().equals(hoy)) {
             throw new BadRequestException("Solo se permite registrar el pase de lista para la fecha actual (" + hoy + ")");
+        }
+
+        if (!DiaClase.tieneClaseEnFecha(grupo.getDiasClase(), hoy)) {
+            throw new BadRequestException(
+                "Hoy no corresponde pase de lista para este grupo según su horario configurado (" + grupo.getDiasClase() + ")");
         }
 
         if (asistenciaRepository.existsByGrupoIdAndFecha(grupoId, hoy)) {

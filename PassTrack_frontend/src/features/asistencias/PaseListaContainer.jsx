@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarCheck2, CheckCircle2, Save } from 'lucide-react';
+import { AlertTriangle, CalendarCheck2, CheckCircle2, Clock, Save } from 'lucide-react';
+import { formatearHorarioResumen } from '../grupos/horarioUtils';
 import {
   obtenerAsistenciasHoy,
   obtenerGruposDocente,
@@ -31,6 +32,8 @@ export default function PaseListaContainer() {
   const [error, setError] = useState('');
 
   const fechaHoy = obtenerFechaLocalIso();
+  const grupoActivo = grupos.find((g) => g.id === grupoActivoId) || null;
+  const tieneClaseHoy = grupoActivo ? grupoActivo.claseHoy !== false : true;
 
   useEffect(() => {
     let activo = true;
@@ -108,7 +111,7 @@ export default function PaseListaContainer() {
   };
 
   const handleGuardar = async () => {
-    if (!grupoActivoId || !alumnos.length || yaRegistrado) return;
+    if (!grupoActivoId || !alumnos.length || yaRegistrado || !tieneClaseHoy) return;
     setGuardando(true);
     setError('');
     setMensaje('');
@@ -155,7 +158,7 @@ export default function PaseListaContainer() {
         {grupoActivoId && alumnos.length > 0 && (
           <button
             type="button"
-            disabled={yaRegistrado || guardando || loadingNomina}
+            disabled={yaRegistrado || !tieneClaseHoy || guardando || loadingNomina}
             onClick={handleGuardar}
             className="inline-flex items-center justify-center gap-2 rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
@@ -164,7 +167,9 @@ export default function PaseListaContainer() {
               ? 'Guardando...'
               : yaRegistrado
                 ? 'Pase ya registrado'
-                : 'Guardar pase de lista'}
+                : !tieneClaseHoy
+                  ? 'Sin clase hoy'
+                  : 'Guardar pase de lista'}
           </button>
         )}
       </div>
@@ -182,6 +187,7 @@ export default function PaseListaContainer() {
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Mis grupos asignados">
             {grupos.map((g) => {
               const activo = g.id === grupoActivoId;
+              const tocaHoy = g.claseHoy !== false;
               return (
                 <button
                   key={g.id}
@@ -189,17 +195,55 @@ export default function PaseListaContainer() {
                   role="tab"
                   aria-selected={activo}
                   onClick={() => setGrupoActivoId(g.id)}
-                  className={`rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
                     activo
                       ? 'bg-slate-900 text-white shadow-sm'
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <span className="font-semibold">{g.clave}</span> · {g.nombre}
+                  <span>
+                    <span className="font-semibold">{g.clave}</span> · {g.nombre}
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      tocaHoy
+                        ? activo
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : activo
+                          ? 'bg-amber-500/20 text-amber-300'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}
+                  >
+                    {tocaHoy ? 'Hoy' : 'Sin clase'}
+                  </span>
                 </button>
               );
             })}
           </div>
+
+          {grupoActivo && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-sm">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+                <span>Horario del grupo:</span>
+                <span className="font-medium text-slate-900">
+                  {formatearHorarioResumen(grupoActivo)}
+                </span>
+              </span>
+            </div>
+          )}
+
+          {!tieneClaseHoy && !yaRegistrado && (
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Hoy no corresponde pase de lista para este grupo según su horario configurado (
+              {formatearHorarioResumen(grupoActivo)}).
+            </div>
+          )}
 
           {yaRegistrado && (
             <div
@@ -261,7 +305,7 @@ export default function PaseListaContainer() {
           <TablaPaseLista
             alumnos={alumnos}
             estados={estados}
-            yaRegistrado={yaRegistrado}
+            yaRegistrado={yaRegistrado || !tieneClaseHoy}
             loading={loadingNomina}
             onCambiarEstado={handleCambiarEstado}
           />

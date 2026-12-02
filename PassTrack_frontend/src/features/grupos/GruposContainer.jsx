@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { obtenerUsuariosPorRol } from '../usuarios/usuariosService';
 import AsignarAlumnoModal from './AsignarAlumnoModal';
+import HorarioGrupoModal from './HorarioGrupoModal';
+import { DIAS_SEMANA } from './horarioUtils';
 import {
+  actualizarHorarioGrupo,
   crearGrupo,
   inscribirAlumnoEnGrupo,
   obtenerGrupos,
@@ -21,10 +24,16 @@ export default function GruposContainer() {
   const [clave, setClave] = useState('');
   const [nombre, setNombre] = useState('');
   const [docenteId, setDocenteId] = useState('');
+  const [diasClase, setDiasClase] = useState(['LUN', 'MIE', 'VIE']);
+  const [horaInicio, setHoraInicio] = useState('');
+  const [horaFin, setHoraFin] = useState('');
   const [formError, setFormError] = useState('');
   const [creandoGrupo, setCreandoGrupo] = useState(false);
 
   const [grupoSeleccionado, setGrupoSeleccionado] = useState(null);
+  const [grupoHorarioEditando, setGrupoHorarioEditando] = useState(null);
+  const [guardandoHorario, setGuardandoHorario] = useState(false);
+  const [horarioModalError, setHorarioModalError] = useState('');
   const [inscripciones, setInscripciones] = useState([]);
   const [loadingInscripciones, setLoadingInscripciones] = useState(false);
   const [inscribiendo, setInscribiendo] = useState(false);
@@ -70,6 +79,14 @@ export default function GruposContainer() {
       setFormError('Debe asignar un docente titular.');
       return;
     }
+    if ((horaInicio && !horaFin) || (!horaInicio && horaFin)) {
+      setFormError('Debe indicar tanto la hora de inicio como la hora de fin.');
+      return;
+    }
+    if (horaInicio && horaFin && horaInicio >= horaFin) {
+      setFormError('La hora de inicio debe ser anterior a la hora de fin.');
+      return;
+    }
 
     setCreandoGrupo(true);
     try {
@@ -77,16 +94,44 @@ export default function GruposContainer() {
         clave: clave.trim().toUpperCase(),
         nombre: nombre.trim(),
         docenteId: Number(docenteId),
+        diasClase,
+        horaInicio: horaInicio || null,
+        horaFin: horaFin || null,
       });
       setClave('');
       setNombre('');
       setDocenteId('');
+      setDiasClase(['LUN', 'MIE', 'VIE']);
+      setHoraInicio('');
+      setHoraFin('');
       setMensaje('Grupo creado correctamente.');
       await cargarDatosIniciales();
     } catch (err) {
       setFormError(err?.response?.data?.message || 'No se pudo crear el grupo.');
     } finally {
       setCreandoGrupo(false);
+    }
+  };
+
+  const toggleDiaCrear = (codigo) => {
+    setDiasClase((prev) =>
+      prev.includes(codigo) ? prev.filter((d) => d !== codigo) : [...prev, codigo],
+    );
+  };
+
+  const handleGuardarHorario = async (grupoId, payload) => {
+    setGuardandoHorario(true);
+    setHorarioModalError('');
+    setMensaje('');
+    try {
+      await actualizarHorarioGrupo(grupoId, payload);
+      setGrupoHorarioEditando(null);
+      setMensaje('Horario del grupo actualizado correctamente.');
+      await cargarDatosIniciales();
+    } catch (err) {
+      setHorarioModalError(err?.response?.data?.message || 'No se pudo actualizar el horario.');
+    } finally {
+      setGuardandoHorario(false);
     }
   };
 
@@ -213,6 +258,64 @@ export default function GruposContainer() {
               {creandoGrupo ? 'Creando...' : 'Crear grupo'}
             </button>
           </div>
+
+          <div className="md:col-span-4 pt-3 mt-1 border-t border-slate-100 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span className="block text-xs font-medium text-slate-700 mb-1.5">
+                Días de clase (opcional: vacío permite pase cualquier día)
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {DIAS_SEMANA.map((dia) => {
+                  const activo = diasClase.includes(dia.codigo);
+                  return (
+                    <button
+                      key={dia.codigo}
+                      type="button"
+                      disabled={creandoGrupo}
+                      onClick={() => toggleDiaCrear(dia.codigo)}
+                      aria-pressed={activo}
+                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        activo
+                          ? 'bg-sky-600 text-white border-sky-600'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {dia.etiqueta}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div>
+                <label htmlFor="grupo-hora-inicio" className="block text-xs font-medium text-slate-700">
+                  Hora inicio
+                </label>
+                <input
+                  id="grupo-hora-inicio"
+                  type="time"
+                  value={horaInicio}
+                  onChange={(e) => setHoraInicio(e.target.value)}
+                  disabled={creandoGrupo}
+                  className="mt-1 block rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600"
+                />
+              </div>
+              <div>
+                <label htmlFor="grupo-hora-fin" className="block text-xs font-medium text-slate-700">
+                  Hora fin
+                </label>
+                <input
+                  id="grupo-hora-fin"
+                  type="time"
+                  value={horaFin}
+                  onChange={(e) => setHoraFin(e.target.value)}
+                  disabled={creandoGrupo}
+                  className="mt-1 block rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600"
+                />
+              </div>
+            </div>
+          </div>
         </form>
       </section>
 
@@ -238,6 +341,10 @@ export default function GruposContainer() {
         grupos={grupos}
         loading={loading}
         onGestionarAlumnos={abrirModalAlumnos}
+        onConfigurarHorario={(grupo) => {
+          setHorarioModalError('');
+          setGrupoHorarioEditando(grupo);
+        }}
       />
 
       {grupoSeleccionado && (
@@ -250,6 +357,16 @@ export default function GruposContainer() {
           apiError={modalError}
           onInscribir={handleInscribirAlumno}
           onClose={() => setGrupoSeleccionado(null)}
+        />
+      )}
+
+      {grupoHorarioEditando && (
+        <HorarioGrupoModal
+          grupo={grupoHorarioEditando}
+          submitting={guardandoHorario}
+          apiError={horarioModalError}
+          onGuardar={handleGuardarHorario}
+          onClose={() => setGrupoHorarioEditando(null)}
         />
       )}
     </div>

@@ -1,6 +1,12 @@
-import { GraduationCap, UserPlus, Users } from 'lucide-react';
+import { Clock, GraduationCap, UserPlus, Users } from 'lucide-react';
+import { formatearHorarioResumen } from './horarioUtils';
 
-export default function ListaGruposCard({ grupos, loading, onGestionarAlumnos }) {
+export default function ListaGruposCard({
+  grupos,
+  loading,
+  onGestionarAlumnos,
+  onConfigurarHorario,
+}) {
   if (loading) {
     return (
       <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-8 text-center text-sm text-slate-500">
@@ -42,16 +48,31 @@ export default function ListaGruposCard({ grupos, loading, onGestionarAlumnos })
               <span className="shrink-0">Titular:</span>
               <span className="font-medium text-slate-800 truncate">{grupo.docenteNombre}</span>
             </p>
+
+            <p className="flex items-center gap-1.5 text-xs text-slate-600 min-w-0">
+              <Clock className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+              <span className="truncate">{formatearHorarioResumen(grupo)}</span>
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onGestionarAlumnos(grupo)}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 transition-colors"
-          >
-            <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-            Matricular / Ver alumnos
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              type="button"
+              onClick={() => onGestionarAlumnos(grupo)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 transition-colors"
+            >
+              <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              Alumnos
+            </button>
+            <button
+              type="button"
+              onClick={() => onConfigurarHorario(grupo)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              Horario
+            </button>
+          </div>
         </article>
       ))}
     </div>
