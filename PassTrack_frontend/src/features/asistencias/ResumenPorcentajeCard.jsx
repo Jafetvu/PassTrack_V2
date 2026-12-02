@@ -24,10 +24,10 @@ export default function ResumenPorcentajeCard({ resumen, seleccionado, onSelecci
     <button
       type="button"
       onClick={() => onSeleccionar(resumen.grupoId)}
-      className={`text-left w-full rounded-lg border p-5 shadow-sm transition-all ${
+      className={`text-left w-full rounded-xl border p-5 shadow-sm transition-all ${
         seleccionado
-          ? 'border-sky-600 bg-white ring-1 ring-sky-600'
-          : 'border-slate-200 bg-white hover:border-slate-300'
+          ? 'border-sky-600 bg-white ring-2 ring-sky-600/20 shadow-md'
+          : 'border-slate-200 bg-white hover:border-sky-200 hover:shadow-md'
       }`}
     >
       <div className="flex items-start justify-between gap-2">

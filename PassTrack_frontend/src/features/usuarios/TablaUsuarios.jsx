@@ -50,9 +50,31 @@ export default function TablaUsuarios({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {usuarios.map((u) => (
-              <tr key={u.id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-4 py-3 font-medium text-slate-900">{u.nombre}</td>
+            {usuarios.map((u) => {
+              const esActual = u.id === usuarioActualId;
+              const iniciales = (u.nombre || u.email || 'U')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((p) => p[0])
+                .join('')
+                .toUpperCase();
+
+              return (
+              <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                <td className="px-4 py-3 font-medium text-slate-900">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+                      {iniciales}
+                    </span>
+                    <span className="truncate">{u.nombre}</span>
+                    {esActual && (
+                      <span className="inline-flex items-center rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-semibold text-sky-700 shrink-0">
+                        Tú
+                      </span>
+                    )}
+                  </div>
+                </td>
                 <td className="px-4 py-3 text-slate-600">{u.email}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <span
@@ -76,9 +98,9 @@ export default function TablaUsuarios({
                     <button
                       type="button"
                       onClick={() => onSolicitarBaja(u)}
-                      disabled={u.id === usuarioActualId}
+                      disabled={esActual}
                       title={
-                        u.id === usuarioActualId
+                        esActual
                           ? 'No puedes dar de baja tu propia cuenta'
                           : 'Dar de baja usuario'
                       }
@@ -90,7 +112,8 @@ export default function TablaUsuarios({
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

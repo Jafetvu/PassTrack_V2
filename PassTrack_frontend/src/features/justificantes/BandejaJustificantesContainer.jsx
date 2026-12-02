@@ -100,13 +100,28 @@ export default function BandejaJustificantesContainer() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Bandeja de Justificantes
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Revisa los comprobantes enviados por alumnos y emite el dictamen correspondiente.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Bandeja de Justificantes
+            </h1>
+            {!loading && (
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                  pendientes.length > 0
+                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }`}
+              >
+                {pendientes.length} {pendientes.length === 1 ? 'pendiente' : 'pendientes'}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            Revisa los comprobantes enviados por alumnos y emite el dictamen correspondiente.
+          </p>
+        </div>
       </div>
 
       {mensaje && (
