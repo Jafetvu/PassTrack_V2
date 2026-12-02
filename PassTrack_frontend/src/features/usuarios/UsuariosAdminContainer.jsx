@@ -184,7 +184,7 @@ export default function UsuariosAdminContainer() {
             <h2 id="modal-baja-titulo" className="text-lg font-semibold text-slate-900">
               Confirmar baja lógica
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 break-words">
               ¿Desea desactivar la cuenta de{' '}
               <span className="font-semibold text-slate-900">{usuarioParaBaja.nombre}</span>? Su
               historial académico permanecerá intacto, pero no podrá iniciar sesión.

@@ -46,22 +46,22 @@ export default function ModalUsuarioForm({ usuarioInicial, submitting, apiError,
       aria-modal="true"
       aria-labelledby="modal-usuario-titulo"
     >
-      <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-lg">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div className="w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
           <h2 id="modal-usuario-titulo" className="text-lg font-semibold text-slate-900">
             {esEdicion ? 'Editar usuario' : 'Registrar nuevo usuario'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Cerrar modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto" noValidate>
           {(validationError || apiError) && (
             <div
               role="alert"

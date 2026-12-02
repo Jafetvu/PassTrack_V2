@@ -31,14 +31,16 @@ export default function ResumenPorcentajeCard({ resumen, seleccionado, onSelecci
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
             {resumen.grupoClave}
           </span>
-          <h3 className="mt-1.5 text-base font-semibold text-slate-900">{resumen.grupoNombre}</h3>
+          <h3 className="mt-1.5 text-base font-semibold text-slate-900 break-words">
+            {resumen.grupoNombre}
+          </h3>
         </div>
         <span
-          className={`inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-bold ${semaforo.badge}`}
+          className={`shrink-0 whitespace-nowrap inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-bold ${semaforo.badge}`}
         >
           {resumen.porcentajeAsistencia.toFixed(1)}%
         </span>

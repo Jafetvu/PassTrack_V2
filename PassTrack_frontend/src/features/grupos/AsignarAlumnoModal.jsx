@@ -32,25 +32,25 @@ export default function AsignarAlumnoModal({
       aria-modal="true"
       aria-labelledby="modal-inscripcion-titulo"
     >
-      <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white shadow-lg">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 id="modal-inscripcion-titulo" className="text-lg font-semibold text-slate-900">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
+          <div className="min-w-0">
+            <h2 id="modal-inscripcion-titulo" className="text-lg font-semibold text-slate-900 truncate">
               Inscripciones · {grupo.clave}
             </h2>
-            <p className="text-xs text-slate-500">{grupo.nombre}</p>
+            <p className="text-xs text-slate-500 truncate">{grupo.nombre}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Cerrar modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="p-5 space-y-5 overflow-y-auto">
           <form onSubmit={handleSubmit} className="space-y-3" noValidate>
             {(validationError || apiError) && (
               <div
@@ -64,13 +64,13 @@ export default function AsignarAlumnoModal({
             <label htmlFor="select-alumno" className="block text-sm font-medium text-slate-700">
               Matricular alumno activo
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <select
                 id="select-alumno"
                 value={alumnoIdSeleccionado}
                 onChange={(e) => setAlumnoIdSeleccionado(e.target.value)}
                 disabled={submitting || !alumnosDisponibles.length}
-                className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600"
+                className="w-full sm:flex-1 min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600"
               >
                 <option value="">
                   {alumnosDisponibles.length
@@ -86,9 +86,9 @@ export default function AsignarAlumnoModal({
               <button
                 type="submit"
                 disabled={submitting || !alumnosDisponibles.length}
-                className="inline-flex items-center gap-1.5 rounded-md bg-sky-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-60"
+                className="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-md bg-sky-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-60"
               >
-                <UserPlus className="w-4 h-4" aria-hidden="true" />
+                <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 {submitting ? 'Agregando...' : 'Inscribir'}
               </button>
             </div>
@@ -105,9 +105,11 @@ export default function AsignarAlumnoModal({
             ) : (
               <ul className="max-h-56 overflow-y-auto divide-y divide-slate-100 rounded-md border border-slate-200">
                 {inscripciones.map((ins) => (
-                  <li key={ins.id} className="px-3 py-2 flex items-center justify-between text-sm">
-                    <span className="font-medium text-slate-900">{ins.alumnoNombre}</span>
-                    <span className="text-xs text-slate-500">{ins.alumnoEmail}</span>
+                  <li key={ins.id} className="px-3 py-2 flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium text-slate-900 min-w-0 truncate">{ins.alumnoNombre}</span>
+                    <span className="text-xs text-slate-500 shrink-0 max-w-[55%] truncate">
+                      {ins.alumnoEmail}
+                    </span>
                   </li>
                 ))}
               </ul>

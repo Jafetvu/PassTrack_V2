@@ -68,9 +68,9 @@ export default function TablaPaseLista({
                   <td className="px-4 py-3 text-slate-600 hidden sm:table-cell">
                     {item.alumnoEmail || '—'}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
                     {estadoActual === 'JUSTIFICADO' ? (
-                      <span className="inline-flex items-center rounded-md bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700 border border-sky-200">
+                      <span className="inline-flex items-center rounded-md bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700 border border-sky-200 whitespace-nowrap">
                         JUSTIFICADO
                       </span>
                     ) : (
@@ -88,7 +88,7 @@ export default function TablaPaseLista({
                               disabled={yaRegistrado}
                               aria-pressed={seleccionado}
                               onClick={() => onCambiarEstado(item.alumnoId, op.valor)}
-                              className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-65 disabled:cursor-not-allowed ${
+                              className={`rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-65 disabled:cursor-not-allowed ${
                                 seleccionado ? op.activoClass : op.inactivoClass
                               }`}
                             >

@@ -48,7 +48,7 @@ export default function TablaUsuarios({ usuarios, loading, onEditar, onSolicitar
               <tr key={u.id} className="hover:bg-slate-50 transition-colors">
                 <td className="px-4 py-3 font-medium text-slate-900">{u.nombre}</td>
                 <td className="px-4 py-3 text-slate-600">{u.email}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3 whitespace-nowrap">
                   <span
                     className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
                       ROLE_STYLES[u.rol] || 'bg-slate-100 text-slate-700'
@@ -57,22 +57,22 @@ export default function TablaUsuarios({ usuarios, loading, onEditar, onSolicitar
                     {u.rol}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-right whitespace-nowrap">
                   <div className="inline-flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => onEditar(u)}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50 transition-colors"
                     >
-                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Pencil className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => onSolicitarBaja(u)}
-                      className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 transition-colors"
+                      className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 whitespace-nowrap hover:bg-rose-100 transition-colors"
                     >
-                      <UserX className="w-3.5 h-3.5" aria-hidden="true" />
+                      <UserX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       Dar de baja
                     </button>
                   </div>
