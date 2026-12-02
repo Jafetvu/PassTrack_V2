@@ -23,12 +23,12 @@ export default function VisorEvidenciaModal({
       aria-labelledby="modal-visor-titulo"
     >
       <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-lg border border-slate-200 bg-white shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 id="modal-visor-titulo" className="text-lg font-semibold text-slate-900">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
+          <div className="min-w-0">
+            <h2 id="modal-visor-titulo" className="text-lg font-semibold text-slate-900 truncate">
               Dictamen de Justificante · {justificante.alumnoNombre}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 truncate">
               {justificante.grupoClave} — {justificante.grupoNombre} · Fecha:{' '}
               {justificante.fechaAsistencia}
             </p>
@@ -37,7 +37,7 @@ export default function VisorEvidenciaModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Cerrar modal"
           >
             <X className="w-5 h-5" />
@@ -45,7 +45,7 @@ export default function VisorEvidenciaModal({
         </div>
 
         <div className="p-5 overflow-y-auto space-y-4">
-          <div className="rounded-md bg-slate-50 border border-slate-200 p-3 text-sm">
+          <div className="rounded-md bg-slate-50 border border-slate-200 p-3 text-sm break-words">
             <span className="font-semibold text-slate-700">Motivo declarado: </span>
             <span className="text-slate-700">{justificante.motivo}</span>
           </div>
@@ -99,12 +99,12 @@ export default function VisorEvidenciaModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50"
           >
             Cancelar
           </button>
@@ -112,18 +112,18 @@ export default function VisorEvidenciaModal({
             type="button"
             disabled={!comentarioValido || submitting}
             onClick={() => onDictaminar('RECHAZADO')}
-            className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white whitespace-nowrap hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <XCircle className="w-4 h-4" aria-hidden="true" />
+            <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             Rechazar
           </button>
           <button
             type="button"
             disabled={!comentarioValido || submitting}
             onClick={() => onDictaminar('APROBADO')}
-            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white whitespace-nowrap hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Check className="w-4 h-4" aria-hidden="true" />
+            <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
             Aprobar
           </button>
         </div>

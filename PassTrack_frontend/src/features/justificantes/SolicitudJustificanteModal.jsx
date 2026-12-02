@@ -18,9 +18,9 @@ export default function SolicitudJustificanteModal({
       aria-modal="true"
       aria-labelledby="modal-justificante-titulo"
     >
-      <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-lg">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div>
+      <div className="w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 shrink-0">
+          <div className="min-w-0">
             <h2 id="modal-justificante-titulo" className="text-lg font-semibold text-slate-900">
               Solicitar Justificante
             </h2>
@@ -32,14 +32,14 @@ export default function SolicitudJustificanteModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Cerrar modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="p-5 space-y-4" noValidate>
+        <form onSubmit={onSubmit} className="p-5 space-y-4 overflow-y-auto" noValidate>
           {error && (
             <div
               role="alert"
@@ -78,7 +78,7 @@ export default function SolicitudJustificanteModal({
               className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border file:border-slate-200 file:bg-slate-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-100"
             />
             {archivo && (
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 break-all">
                 Archivo seleccionado: <span className="font-medium text-slate-700">{archivo.name}</span>{' '}
                 ({(archivo.size / 1024).toFixed(0)} KB)
               </p>

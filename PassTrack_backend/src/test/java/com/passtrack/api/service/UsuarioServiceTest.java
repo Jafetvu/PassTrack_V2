@@ -2,6 +2,7 @@ package com.passtrack.api.service;
 
 import com.passtrack.api.dto.usuario.UsuarioCreateRecord;
 import com.passtrack.api.dto.usuario.UsuarioResponseRecord;
+import com.passtrack.api.exception.BadRequestException;
 import com.passtrack.api.exception.DuplicateResourceException;
 import com.passtrack.api.model.Rol;
 import com.passtrack.api.model.Usuario;
@@ -97,11 +98,21 @@ class UsuarioServiceTest {
         when(usuarioRepository.findById(5L)).thenReturn(Optional.of(usuario));
         when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuario);
 
-        usuarioService.desactivarUsuario(5L);
+        usuarioService.desactivarUsuario(5L, 1L);
 
         assertThat(usuario.getActivo()).isFalse();
         verify(usuarioRepository).save(usuario);
         verify(usuarioRepository, never()).delete(any());
         verify(usuarioRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void desactivarUsuario_MismoUsuario_LanzaBadRequestException() {
+        assertThatThrownBy(() -> usuarioService.desactivarUsuario(1L, 1L))
+            .isInstanceOf(BadRequestException.class)
+            .hasMessageContaining("propia cuenta");
+
+        verify(usuarioRepository, never()).findById(any());
+        verify(usuarioRepository, never()).save(any());
     }
 }

@@ -153,7 +153,7 @@ export default function GruposContainer() {
         )}
 
         <form onSubmit={handleCrearGrupo} className="grid grid-cols-1 md:grid-cols-4 gap-3" noValidate>
-          <div>
+          <div className="min-w-0">
             <label htmlFor="grupo-clave" className="block text-xs font-medium text-slate-700">
               Clave
             </label>
@@ -168,7 +168,7 @@ export default function GruposContainer() {
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label htmlFor="grupo-nombre" className="block text-xs font-medium text-slate-700">
               Nombre del grupo
             </label>
@@ -183,7 +183,7 @@ export default function GruposContainer() {
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label htmlFor="grupo-docente" className="block text-xs font-medium text-slate-700">
               Docente titular
             </label>
@@ -192,7 +192,7 @@ export default function GruposContainer() {
               value={docenteId}
               onChange={(e) => setDocenteId(e.target.value)}
               disabled={creandoGrupo}
-              className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600"
+              className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600"
             >
               <option value="">Seleccione un docente...</option>
               {docentes.map((doc) => (
@@ -203,13 +203,13 @@ export default function GruposContainer() {
             </select>
           </div>
 
-          <div className="flex items-end">
+          <div className="flex items-end min-w-0">
             <button
               type="submit"
               disabled={creandoGrupo}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 disabled:opacity-60 transition-colors"
+              className="w-full whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sky-700 disabled:opacity-60 transition-colors"
             >
-              <Plus className="w-4 h-4" aria-hidden="true" />
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
               {creandoGrupo ? 'Creando...' : 'Crear grupo'}
             </button>
           </div>

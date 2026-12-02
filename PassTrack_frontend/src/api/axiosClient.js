@@ -4,8 +4,11 @@ export const TOKEN_STORAGE_KEY = 'passtrack_token';
 export const USER_STORAGE_KEY = 'passtrack_user';
 export const UNAUTHORIZED_EVENT = 'passtrack:unauthorized';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+const LOGIN_PATH = `${(import.meta.env.BASE_URL || '/').replace(/\/+$/, '')}/login`;
+
 const axiosClient = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -34,8 +37,8 @@ axiosClient.interceptors.response.use(
       localStorage.removeItem(USER_STORAGE_KEY);
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
 
-      if (window.location.pathname !== '/login') {
-        window.location.assign('/login');
+      if (window.location.pathname !== LOGIN_PATH) {
+        window.location.assign(LOGIN_PATH);
       }
     }
 

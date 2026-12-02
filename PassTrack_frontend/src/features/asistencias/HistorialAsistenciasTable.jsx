@@ -47,8 +47,8 @@ export default function HistorialAsistenciasTable({ historial, onSolicitarJustif
 
               return (
                 <tr key={registro.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3 font-medium text-slate-900">{registro.fecha}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">{registro.fecha}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${
                         ESTADO_STYLES[registro.estado] || 'bg-slate-100 text-slate-700'
@@ -57,19 +57,19 @@ export default function HistorialAsistenciasTable({ historial, onSolicitarJustif
                       {registro.estado}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
                     {puedeJustificar ? (
                       <button
                         type="button"
                         onClick={() => onSolicitarJustificante(registro)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-700 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap hover:bg-sky-700 transition-colors"
                       >
-                        <FileUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        <FileUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         Solicitar Justificante
                       </button>
                     ) : registro.tieneJustificante ? (
                       <span
-                        className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium ${
+                        className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
                           JUSTIFICANTE_STYLES[registro.estadoJustificante] ||
                           'bg-slate-100 text-slate-700'
                         }`}
