@@ -51,11 +51,12 @@ class UsuarioControllerTest {
     private String tokenDirector;
     private String tokenDocente;
     private String tokenAlumno;
+    private Usuario directorExistente;
     private Usuario alumnoExistente;
 
     @BeforeEach
     void prepararUsuarios() {
-        Usuario dir = repo.save(Usuario.builder()
+        directorExistente = repo.save(Usuario.builder()
             .nombre("Dirección General")
             .email("dir.test@passtrack.edu")
             .passwordHash(encoder.encode("DirPass123!"))
@@ -79,7 +80,7 @@ class UsuarioControllerTest {
             .activo(true)
             .build());
 
-        tokenDirector = "Bearer " + jwt.generateToken(new CustomUserDetails(dir));
+        tokenDirector = "Bearer " + jwt.generateToken(new CustomUserDetails(directorExistente));
         tokenDocente = "Bearer " + jwt.generateToken(new CustomUserDetails(doc));
         tokenAlumno = "Bearer " + jwt.generateToken(new CustomUserDetails(alumnoExistente));
     }
@@ -144,5 +145,16 @@ class UsuarioControllerTest {
 
         Usuario actualizado = repo.findById(alumnoExistente.getId()).orElseThrow();
         assertThat(actualizado.getActivo()).isFalse();
+    }
+
+    @Test
+    void desactivarUsuario_DirectorIntentaAutoEliminarse_Retorna400YPermaneceActivo() throws Exception {
+        mvc.perform(delete("/api/usuarios/{id}", directorExistente.getId())
+                .header(HttpHeaders.AUTHORIZATION, tokenDirector))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value(containsString("propia cuenta")));
+
+        Usuario director = repo.findById(directorExistente.getId()).orElseThrow();
+        assertThat(director.getActivo()).isTrue();
     }
 }

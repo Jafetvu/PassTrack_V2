@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import ModalUsuarioForm from './ModalUsuarioForm';
 import TablaUsuarios from './TablaUsuarios';
 import {
@@ -12,6 +13,7 @@ import {
 const FILTROS_ROL = ['TODOS', 'DOCENTE', 'ALUMNO', 'DIRECTOR'];
 
 export default function UsuariosAdminContainer() {
+  const { user } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [filtroRol, setFiltroRol] = useState('TODOS');
   const [loading, setLoading] = useState(true);
@@ -158,8 +160,12 @@ export default function UsuariosAdminContainer() {
       <TablaUsuarios
         usuarios={usuariosFiltrados}
         loading={loading}
+        usuarioActualId={user?.userId}
         onEditar={abrirModalEditar}
-        onSolicitarBaja={setUsuarioParaBaja}
+        onSolicitarBaja={(u) => {
+          if (u.id === user?.userId) return;
+          setUsuarioParaBaja(u);
+        }}
       />
 
       {modalAbierto && (

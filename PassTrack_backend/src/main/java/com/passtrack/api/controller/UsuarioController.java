@@ -4,6 +4,7 @@ import com.passtrack.api.dto.usuario.UsuarioCreateRecord;
 import com.passtrack.api.dto.usuario.UsuarioResponseRecord;
 import com.passtrack.api.dto.usuario.UsuarioUpdateRecord;
 import com.passtrack.api.model.Rol;
+import com.passtrack.api.security.CustomUserDetails;
 import com.passtrack.api.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -12,6 +13,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -56,8 +58,10 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> darDeBaja(@PathVariable Long id) {
-        service.desactivarUsuario(id);
+    public ResponseEntity<Void> darDeBaja(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails principal) {
+        service.desactivarUsuario(id, principal.getUserId());
         return ResponseEntity.noContent().build();
     }
 }

@@ -6,7 +6,13 @@ const ROLE_STYLES = {
   ALUMNO: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
 };
 
-export default function TablaUsuarios({ usuarios, loading, onEditar, onSolicitarBaja }) {
+export default function TablaUsuarios({
+  usuarios,
+  loading,
+  usuarioActualId,
+  onEditar,
+  onSolicitarBaja,
+}) {
   if (loading) {
     return (
       <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-8 text-center text-sm text-slate-500">
@@ -70,7 +76,13 @@ export default function TablaUsuarios({ usuarios, loading, onEditar, onSolicitar
                     <button
                       type="button"
                       onClick={() => onSolicitarBaja(u)}
-                      className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 whitespace-nowrap hover:bg-rose-100 transition-colors"
+                      disabled={u.id === usuarioActualId}
+                      title={
+                        u.id === usuarioActualId
+                          ? 'No puedes dar de baja tu propia cuenta'
+                          : 'Dar de baja usuario'
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 whitespace-nowrap hover:bg-rose-100 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-rose-50 transition-colors"
                     >
                       <UserX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       Dar de baja
