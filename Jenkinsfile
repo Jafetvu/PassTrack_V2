@@ -24,7 +24,7 @@ pipeline {
                 sh '''
                     docker run --rm \
                       -e VITE_BASE_PATH=/passtrack/ \
-                      -e VITE_API_BASE_URL=https://vante.duckdns.org/passtrack-api \
+                      -e VITE_API_BASE_URL=/passtrack-api \
                       -v "$PWD/PassTrack_frontend:/src:ro" \
                       -v passtrack-npm-cache:/root/.npm \
                       node:20-alpine \

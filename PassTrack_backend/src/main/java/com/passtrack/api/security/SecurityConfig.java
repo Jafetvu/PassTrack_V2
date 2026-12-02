@@ -34,7 +34,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${passtrack.cors.allowed-origins:http://localhost:5173,http://localhost,http://127.0.0.1:5173,https://vante.duckdns.org}")
+    @Value("${passtrack.cors.allowed-origins:http://localhost:5173,http://localhost,http://127.0.0.1:5173,https://vante.duckdns.org,https://jid-equipo-devops.duckdns.org}")
     private String allowedOrigins;
 
     @Bean
