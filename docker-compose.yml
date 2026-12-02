@@ -1,27 +1,6 @@
 name: passtrack
 
 services:
-  passtrack-db:
-    image: mysql:8.0
-    container_name: passtrack-db
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${ENV_DB_NAME:-passtrack_db}
-      MYSQL_USER: ${ENV_DB_USERNAME:-passtrack_user}
-      MYSQL_PASSWORD: ${ENV_DB_PASSWORD:-PassTrackSecret2026!}
-      MYSQL_ROOT_PASSWORD: ${ENV_DB_ROOT_PASSWORD:-RootSuperSecure2026!}
-    volumes:
-      - passtrack_db_data:/var/lib/mysql
-      - ./PassTrack_backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${ENV_DB_ROOT_PASSWORD:-RootSuperSecure2026!}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    networks:
-      - vante-net
-
   passtrack-backend:
     image: passtrack-backend:latest
     container_name: passtrack-backend
@@ -30,13 +9,10 @@ services:
       dockerfile: Dockerfile
     ports:
       - "${ENV_HOST_BACKEND_PORT:-8081}:${ENV_BACKEND_PORT:-8080}"
-    depends_on:
-      passtrack-db:
-        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: ${ENV_SPRING_PROFILES_ACTIVE:-prod}
       BACKEND_PORT: ${ENV_BACKEND_PORT:-8080}
-      DB_HOST: ${ENV_DB_HOST:-passtrack-db}
+      DB_HOST: ${ENV_DB_HOST:-mysql-db}
       DB_PORT: ${ENV_DB_PORT:-3306}
       MYSQL_DATABASE: ${ENV_DB_NAME:-passtrack_db}
       MYSQL_USER: ${ENV_DB_USERNAME:-passtrack_user}
@@ -69,7 +45,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  passtrack_db_data:
   passtrack_uploads:
 
 networks:
