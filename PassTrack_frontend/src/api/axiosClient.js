@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-export const TOKEN_STORAGE_KEY = 'passtrack_token';
-export const USER_STORAGE_KEY = 'passtrack_user';
+const APP_KEY = (import.meta.env.BASE_URL || '/').replaceAll('/', '').replace('-', '_') || 'passtrack';
+export const TOKEN_STORAGE_KEY = `${APP_KEY}_token`;
+export const USER_STORAGE_KEY = `${APP_KEY}_user`;
 export const UNAUTHORIZED_EVENT = 'passtrack:unauthorized';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
