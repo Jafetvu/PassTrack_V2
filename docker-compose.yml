@@ -2,8 +2,8 @@ name: passtrack
 
 services:
   passtrack-backend:
-    image: passtrack-backend:latest
-    container_name: passtrack-backend
+    image: passtrack-backend${ENV_SUFFIX:-}:latest
+    container_name: passtrack-backend${ENV_SUFFIX:-}
     build:
       context: ./PassTrack_backend
       dockerfile: Dockerfile
@@ -28,8 +28,8 @@ services:
     restart: unless-stopped
 
   passtrack-frontend:
-    image: passtrack-frontend:latest
-    container_name: passtrack-frontend
+    image: passtrack-frontend${ENV_SUFFIX:-}:latest
+    container_name: passtrack-frontend${ENV_SUFFIX:-}
     build:
       context: ./PassTrack_frontend
       dockerfile: Dockerfile
