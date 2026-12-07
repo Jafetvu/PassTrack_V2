@@ -97,6 +97,19 @@ pipeline {
             }
         }
 
+        stage('Preparar base de datos (test)') {
+            when {
+                branch 'test'
+            }
+            steps {
+                sh '''
+                    echo 'Creando la base passtrack_db_test si no existe...'
+                    echo "CREATE DATABASE IF NOT EXISTS passtrack_db_test; GRANT ALL PRIVILEGES ON passtrack_db_test.* TO 'passtrack_user'@'%';" | docker exec -i mysql-db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
+                    docker exec -i mysql-db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" passtrack_db_test' < PassTrack_backend/src/main/resources/schema.sql
+                '''
+            }
+        }
+
         stage('Levantar servicios') {
             when {
                 anyOf { branch 'prod'; branch 'test' }
