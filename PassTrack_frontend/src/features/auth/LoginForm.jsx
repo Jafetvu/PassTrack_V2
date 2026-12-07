@@ -68,7 +68,7 @@ export default function LoginForm({
         <div className="relative z-10 space-y-8 my-auto py-10">
           <div className="space-y-3">
             <h2 className="text-3xl font-bold tracking-tight text-white leading-tight">
-              Gestión académica de asistencias sin fricción.
+                Waos XD
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               Centraliza el pase de lista, el seguimiento porcentual por materia y la resolución de
