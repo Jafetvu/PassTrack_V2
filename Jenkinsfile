@@ -20,7 +20,8 @@ pipeline {
                         env.ENV_HOST_BACKEND_PORT = '8091'
                         env.ENV_HOST_FRONTEND_PORT = '8092'
                         env.ENV_DB_NAME = 'passtrack_db_test'
-                        env.ENV_CORS_ALLOWED_ORIGINS = 'https://jid-equipo-devops-test.duckdns.org'
+                        env.ENV_FRONTEND_BASE_PATH = '/passtrack-test/'
+                        env.ENV_FRONTEND_API_BASE_URL = '/passtrack-test-api'
                     } else {
                         env.COMPOSE_PROJECT_NAME = 'passtrack'
                         env.ENV_SUFFIX = ''
