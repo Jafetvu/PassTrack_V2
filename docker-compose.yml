@@ -24,6 +24,7 @@ services:
     volumes:
       - passtrack_uploads:/app/uploads
     networks:
+      - passtrack-net
       - vante-net
     restart: unless-stopped
 
@@ -41,12 +42,14 @@ services:
     depends_on:
       - passtrack-backend
     networks:
-      - vante-net
+      - passtrack-net
     restart: unless-stopped
 
 volumes:
   passtrack_uploads:
 
 networks:
+  passtrack-net:
+    name: passtrack-net${ENV_SUFFIX:-}
   vante-net:
     external: true
