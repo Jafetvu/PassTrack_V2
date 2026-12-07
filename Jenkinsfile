@@ -7,11 +7,29 @@ pipeline {
     }
 
     environment {
-        COMPOSE_PROJECT_NAME = 'passtrack'
         COMPOSE_FILE = 'docker-compose.yml'
     }
 
     stages {
+        stage('Ambiente') {
+            steps {
+                script {
+                    if (env.BRANCH_NAME == 'test') {
+                        env.COMPOSE_PROJECT_NAME = 'passtrack-test'
+                        env.ENV_SUFFIX = '-test'
+                        env.ENV_HOST_BACKEND_PORT = '8091'
+                        env.ENV_HOST_FRONTEND_PORT = '8092'
+                        env.ENV_DB_NAME = 'passtrack_db_test'
+                        env.ENV_CORS_ALLOWED_ORIGINS = 'https://jid-equipo-devops-test.duckdns.org'
+                    } else {
+                        env.COMPOSE_PROJECT_NAME = 'passtrack'
+                        env.ENV_SUFFIX = ''
+                    }
+                    echo "Ambiente: ${env.COMPOSE_PROJECT_NAME}"
+                }
+            }
+        }
+
         stage('Pruebas automatizadas') {
             steps {
                 sh '''
@@ -33,23 +51,9 @@ pipeline {
             }
         }
 
-        stage('Verificar imagenes (test)') {
-            when {
-                branch 'test'
-            }
-            steps {
-                withCredentials([file(credentialsId: 'passtrack-env', variable: 'ENV_FILE')]) {
-                    sh '''
-                        docker network inspect vante-net >/dev/null 2>&1 || docker network create vante-net
-                        docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file "$ENV_FILE" build
-                    '''
-                }
-            }
-        }
-
         stage('Detener servicios') {
             when {
-                branch 'prod'
+                anyOf { branch 'prod'; branch 'test' }
             }
             steps {
                 withCredentials([file(credentialsId: 'passtrack-env', variable: 'ENV_FILE')]) {
@@ -63,13 +67,13 @@ pipeline {
 
         stage('Eliminar imagenes') {
             when {
-                branch 'prod'
+                anyOf { branch 'prod'; branch 'test' }
             }
             steps {
                 withCredentials([file(credentialsId: 'passtrack-env', variable: 'ENV_FILE')]) {
                     sh '''
                         echo 'Eliminando imagenes anteriores de PassTrack...'
-                        IMAGES=$(docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file "$ENV_FILE" config --images | grep '^passtrack-' | sort -u)
+                        IMAGES=$(docker compose -p ${COMPOSE_PROJECT_NAME} -f ${COMPOSE_FILE} --env-file "$ENV_FILE" config --images | grep "^passtrack-[a-z]*${ENV_SUFFIX}:" | sort -u)
                         for IMAGE in $IMAGES; do
                             echo "Eliminando imagen: $IMAGE"
                             docker rmi -f "$IMAGE" || true
@@ -81,7 +85,7 @@ pipeline {
 
         stage('Construir proyecto') {
             when {
-                branch 'prod'
+                anyOf { branch 'prod'; branch 'test' }
             }
             steps {
                 withCredentials([file(credentialsId: 'passtrack-env', variable: 'ENV_FILE')]) {
@@ -95,7 +99,7 @@ pipeline {
 
         stage('Levantar servicios') {
             when {
-                branch 'prod'
+                anyOf { branch 'prod'; branch 'test' }
             }
             steps {
                 withCredentials([file(credentialsId: 'passtrack-env', variable: 'ENV_FILE')]) {
